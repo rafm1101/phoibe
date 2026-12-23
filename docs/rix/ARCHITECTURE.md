@@ -2,22 +2,24 @@
 type: Architecture
 title: "Architecture: T-RIX assessment"
 status: draft
-date: 2026-12-22
-revision: 2
+date: 2026-12-23
+revision: 3
 ---
 
 # Architecture: T-RIX assessment
 
-The subpackage `phoibe.geography.complexity.rix` computes the ruggedness index (RIX) of locations from a digital elevation model (DEM) and the representativity measure T-RIX between sites and reference locations, following TR6 Rev. 12. This document is the _North Star_ for decisions in the subpackage. Section 2.3 lists where the code differs from it today. Terms are defined in `GLOSSARY.md`.
+The subpackage `phoibe.geography.complexity.rix` computes the ruggedness index (RIX) of locations from a digital elevation model (DEM) and the representativity measure T-RIX between sites and reference locations, following TR6 Rev. 12. This document is the _North Star_ for decisions in the subpackage. Section 2.3 lists where the code differs from it today. Terms are defined in `GLOSSARY.md`, requirements in `REQUIREMENTS.md`, coding conventions in `CODING_CONVENTIONS.md`, individual decisions in `docs/adr/`.
 
 ## 1. Design philosophy
 
-- **One definition of the product.** Parameters, columns, filenames and layers are defined in one structure. Code derives from it and does not repeat it.
-- **Compute and write are separate.** The analysis runs in memory and returns an immutable result. Only the writer touches the disk.
+- **One definition of the product.** Parameters, inputs, checks, tables, artifacts and the manifest are defined once in `PRODUCT_DEFINITION_TRIX` and parsed into `PRODUCT_SPECIFICATION`. Code derives from it and does not repeat it (ADR 0003, 0009).
+- **Compute and write are separate.** The analysis runs in memory and returns an immutable result. Only an adapter touches the disk.
+- **Hexagonal layout.** The domain knows nothing about files, CLI or formats. The application defines the ports it needs; adapters implement them (ADR 0001).
 - **The profile is the seam.** Above it, code knows rasters, CRS and sampling. Below it, code knows distances and elevations only. A new terrain source ends at the profile.
-- **Honest results.** Missing elevations, transformations and deviations from TR6 are reported. A number that rests on missing data must not look like any other number.
-- **Validity is not conformity.** The configuration check asks whether the method can run with the values, not whether they are those of TR6.
-- **Minimalism (YAGNI).** No factory, no builder, no provenance hash. An abstraction needs a second user. The field sampler is the only interface.
+- **Honest results.** Missing elevations, transformations and deviations from TR6 are reported as findings with a severity. A number that rests on missing data must not look like any other number (ADR 0005, 0010).
+- **Written means verified.** What was written is read back and compared with the specification before the manifest is published (ADR 0006, 0008).
+- **Validity is not conformity.** The configuration check asks whether the method can run with the values, not whether they are those of TR6. A deviation from a locked value is a finding, not an error.
+- **Minimalism (YAGNI).** No factory, no builder, no provenance hash. An abstraction needs a second user. `FieldSampler` and `ResultWriter` are the only protocols.
 
 ## 2. System model
 
@@ -25,75 +27,115 @@ The subpackage `phoibe.geography.complexity.rix` computes the ruggedness index (
 
 ```mermaid
 flowchart TB
-  writer["writer: RIXWriter"] --> analyzer["analyzer: TRIXAnalyzer, compute_regular_rix"]
-  analyzer --> results["results: RayRuggedness, RadialRuggedness"]
-  analyzer --> trix["trix: T-RIX, A, B, transferability"]
-  results --> evaluate["evaluate: slopes, steep segments, ruggedness"]
-  evaluate --> profiles["profiles: RayProfile"]
-  profiles --> geometry["geometry: RayGeometry"]
-  profiles --> fieldsampler["fieldsampler: FieldSampler, RegularGridXYSampler"]
-  fieldsampler --> definition["config, interface, schema"]
+  main["main, entrypoints: cli, config_file, notebook"] --> analyzer
+  main --> adapters["adapters: FileResultWriter, readers"]
+  adapters --> ports
+  subgraph pipelines
+    analyzer["analyzer: TRIXAnalyzer"] --> publishing["publishing: contract, contract_check, manifest"]
+    publishing --> ports["ports: ResultWriter, WrittenArtifacts"]
+    ports --> results["results: tables, records, ResultSummary"]
+    results --> checks["checks: inputs, findings"]
+    checks --> product["product: specification, parameters, schema"]
+  end
+  analyzer --> computations
+  subgraph computations
+    rix["rix: compute_regular_rix"] --> res["results: RayRuggedness, RadialRuggedness"]
+    res --> evaluate["evaluate, trix"]
+    evaluate --> profiles["profiles, geometry, fieldsampler"]
+  end
 ```
 
-Imports point downwards only. `trix` and `geometry` import nothing from the subpackage. `config` and `interface` depend on `schema` and are used by most modules; these arrows are left out. `analyzer` also uses `profiles`, `geometry` and `fieldsampler` directly.
+`import-linter` enforces the direction. Inside `pipelines` the order is `analyzer` → `publishing` → `ports` → `results` → `checks` → `product`; `errors` and `requirements` may be used from any of them. `computations` imports nothing from the other layers. `trix` and `geometry` import nothing from the subpackage.
 
 | Layer | Modules | Character |
 | :--- | :--- | :--- |
-| Output | `writer` | The only side effects |
-| Application | `analyzer` | Orchestrates; the only place that combines results and T-RIX |
-| Results | `results` | Immutable; read their metrics from `evaluate` |
-| Metrics | `evaluate`, `trix` | Pure functions on profiles and arrays |
-| Terrain | `profiles`, `geometry`, `fieldsampler` | Immutable values and one interface |
-| Definition | `schema`, `interface`, `config` | Data only |
+| Entry | `main`, `entrypoints` (`cli`, `config_file`, `notebook`) | Translate arguments and errors; build the analyzer |
+| Adapters | `adapters` (`FileResultWriter`, DEM and location readers) | The only side effects; implement the ports |
+| Application | `pipelines.analyzer` | Orchestrates: checks, computation, T-RIX, publishing |
+| Publishing | `pipelines.publishing`, `pipelines.ports` | Contract, manifest, read-back check; `ResultWriter` |
+| Results and checks | `pipelines.results`, `pipelines.checks` | Immutable tables, run record; input checks and findings |
+| Product | `pipelines.product` | Specification, parameters, definition; data only |
+| Domain | `computations` | Pure functions and immutable values: profiles, ruggedness, T-RIX |
 
 ### 2.2 Data flow
 
 ```mermaid
 flowchart LR
-  loc[(sites, references)] --> ray[rays]
-  dem[(DEM)] -->|sample| profile[profiles]
+  loc[(sites, references)] --> norm[normalise, input checks]
+  norm --> ray[rays]
+  dem[(DEM)] -->|FieldSampler| profile[profiles]
   ray --> profile
   profile -->|slopes| rix[RIX and elevation per location]
   rix -->|pairs| trix[T-RIX, A, B]
-  loc -->|distances| transfer[transferability]
+  norm -->|distances| transfer[transferability]
   trix --> transfer
-  rix --> summary[ResultSummary]
+  rix --> summary[ResultSummary and run record]
   transfer --> summary
-  summary --> files[manifest, tables, GeoPackage]
+  summary -->|write_artifacts| files[tables, GeoPackage]
+  files -->|read back, contract check| manifest[manifest]
 ```
 
-Distances between locations are Euclidean in the CRS of the sites. They are correct only if this CRS is projected and metric.
+Distances between locations are Euclidean in the x/y plane of the CRS of the sites; elevation does not enter. They are correct only if this CRS is projected and metric (check `crs_vs_config`).
 
 ### 2.3 Today and target
 
-Based on the code as reviewed in December 2026. Items already fixed locally can be removed.
+Based on the code as of December 2026.
 
 | Aspect | Today | Target | Requirement |
 | :--- | :--- | :--- | :--- |
-| Location outside the DEM | RIX is 0, elevation and T-RIX are NaN, and the pair gets class 2 at any distance, because comparisons with NaN are false | No class without a valid T-RIX (`plan/missing-data.md`) | FR-11 |
-| Ray partly outside the DEM | Missing segments count as not steep, so RIX is too low; the run only counts the NaNs | Policy decided in an ADR; options in `plan/missing-data.md` | FR-11 |
-| Duplicate identifiers | Uniqueness is checked before `site_id` becomes the index; a duplicate in the column overwrites the earlier site | Check after the index is set (`plan/missing-data.md`) | FR-10 |
-| Identifier with a custom index | `rix_table.csv` keeps the name of the caller's index, `trix.csv` uses `site_id` | One rule for all artifacts | FR-10, NFR-3 |
-| CRS of the sites | A geographic CRS is accepted; distances in km are then meaningless | Warning or error | G2 |
-| Deviation from TR6 | Values are in the manifest, a deviation is not marked | Marked | FR-5 |
+| Ray partly outside the DEM | `mask`: missing segments count as not steep and stay in the ray length, so RIX is a lower bound; reported by `nan_count` (ADR 0010) | Decide whether this stays or becomes an option (`plan/missing-data.md`) | FR-11 |
+| Location outside the DEM | RIX is NaN or too low and flagged; transferability is 0 if distance or a limit is NaN (changelog 2.0.0) | Confirmed by a test of the whole path | FR-11 |
+| DEM provenance in the manifest | `RunRecord` accepts any mapping; its structure is not fixed | Defined with DEM loading | FR-13 |
 | Terrain source for TR6 | Regular profile on the raster | See `plan/contour-profiles.md` | G1, NFR-9 |
 | DEM resolution | Not checked; the definition asks for 30 m, windPRO states 50 m or finer for TR6 | One stated limit, reported per run | G2 |
-| References in the definition | `riley99` carries the title of the FGW paper and describes another index; TR6 is dated 2021 | Source for RIX replaced, TR6 Rev. 12 dated 2023 | G4 |
-| Single definition | `Keys` and `WRITER_DEFAULTS` are partly hard-coded | Derived where the definition has the entry | NFR-3 |
-| Validation | Unit, contract and integration tests on synthetic terrain | Additionally NFR-8 as a notebook and NFR-9 | G5 |
+| Output path | An unwritable target fails after the computation (exit code 3) | Early check | G2 |
+| Geometry of locations | Only points are expected; other geometries are not checked | A check if the notebook path needs it | G2 |
+| Validation | Unit, integration, contract, e2e and regression tests on synthetic terrain | Additionally NFR-8 as a notebook and NFR-9 | G5 |
 
 ## 3. Decisions taken
 
-| Decision | Reason |
-| :--- | :--- |
-| `compute_regular_rix` lives in `analyzer`, not in `evaluate` | It orchestrates. In `evaluate` it caused a circular import with `results`. |
-| Results read their metrics from `evaluate` instead of receiving them | Keeps the constructor small and geometry lazy. Passing values in would decouple the two, without a need today. |
-| `RIXWriter` takes locations from the result | A second source could differ from what was computed. |
-| Identifiers have one name per role: `site_id`, `reference_id` | Tables can be joined without a lookup. |
-| Tests are grouped by type, not by module | Each type can be run alone; regrouping costs more than it gives. |
-| No contour lines as vector input | `plan/contour-profiles.md` |
+The decisions are recorded in `docs/adr/`. In short:
 
-## 4. The decision hierarchy
+| ADR | Decision |
+| :--- | :--- |
+| 0001 | Layers `computations`, `pipelines`, `adapters`, `entrypoints`; dependency direction enforced by import-linter |
+| 0002 | Input data: DEM, site and reference locations, identifiers `site_id` and `reference_id` |
+| 0003 | `ProductSpecification` is parsed from the definition and validates itself on construction |
+| 0004 | Parameters: locked values from TR6, `nan_policy` fixed to `mask`, limits A and B rounded before comparison |
+| 0005 | Findings, severities and the checks; `abort` stops the run |
+| 0006 | Publishing in two steps: artifacts, read-back check, then manifest |
+| 0007 | CRS handling and reprojection; `crs_site_vs_reference` is a warning |
+| 0008 | Manifest and versioning; contract snapshot per version |
+| 0009 | Product definition structure |
+| 0010 | NaN in ray profiles |
+
+Two further decisions have no ADR of their own: results read their metrics from `evaluate` instead of receiving them (keeps constructors small and geometry lazy), and no contour lines are accepted as vector input (`plan/contour-profiles.md`).
+
+## 4. Errors and exit codes
+
+All deliberate errors derive from `PipelineError`. Entry points translate them; the domain does not know exit codes.
+
+| Error | Meaning | Exit code |
+| :--- | :--- | :--- |
+| none | Run completed | 0 |
+| `InputRequirementError`, `ConfigurationError`, `CheckAborted` | Inputs, configuration or an `abort` finding | 1 |
+| (usage error of the command line) | Unknown arguments | 2 |
+| `PortError` | Technical failure of an adapter, e.g. a file cannot be written | 3 |
+| `ContractViolation` | Written artifacts do not match the specification | 4 |
+| anything else | Internal error | 70 |
+
+## 5. Testing
+
+The tests mirror the package under `tests/<type>/geography/complexity/rix/` and are grouped by type: `unit_tests`, `integration_tests`, `contract_tests`, `e2e_tests`, `regression_tests`.
+
+- **Unit:** one module at a time, with doubles for the ports.
+- **Integration:** analyzer with a real domain and an in-memory writer; adapters with real files.
+- **Contract:** the port suite for `ResultWriter`, specification against code, written files against the specification, and the snapshot of the contract per version (`UPDATE_SNAPSHOTS=1` renews it).
+- **E2E:** `main.main(argv)` with exit codes.
+- **Regression:** a synthetic dataset and an independent oracle that does not import the package.
+- **`rio` mark:** `rioxarray` registers an accessor for the whole process. Tests that need it carry the mark `rio`; run `-m "not rio"` and `-m rio` separately.
+
+## 6. The decision hierarchy
 
 | Level | Component | Purpose | Persistence |
 | :--- | :--- | :--- | :--- |

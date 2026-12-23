@@ -13,7 +13,7 @@ revision: 2
 
 ## 1. Occasion
 
-TR6 computes RIX on contour lines that are themselves derived from a raster. According to the windPRO documentation, TR6 requires a raster with cells of 50 m or less, converted to contour lines with a vertical distance of 5 m or less [1]. The text of TR6 itself was not checked.
+TR6 computes RIX on contour lines that are themselves derived from a raster. According to the windPRO documentation, TR6 requires a raster with cells of 50 m or less, converted to contour lines with a vertical distance of 5 m or less [1] (it might be the case that the vector input is computed from raster data).
 
 This package samples the raster directly at equidistant points. Its result is therefore not computed the way TR6 prescribes, even with all TR6 parameters set.
 
@@ -69,7 +69,7 @@ Prerequisite for WP 2: sample the intermediate ray finely (e.g. 10 m), otherwise
 
 **Gate after WP 3:** Option D if a class changes at a real site or the result is to be used in a report that claims TR6 conformity. Otherwise option C stays and the deviation is stated in the manifest.
 
-**Effort in the code for option D:** `compute_regular_rix` and `TRIXAnalyzer` can only create regular profiles today. The kind of profile and the interval become parameters, which is a change to the parameter interface and needs a version bump.
+**Effort in the code for option D:** `TRIXAnalyzer` can only create regular profiles today. The kind of profile and the interval become parameters, which is a change to the parameter interface and needs a version bump.
 
 ## 7. When to reopen option A
 
