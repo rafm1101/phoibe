@@ -1,13 +1,18 @@
-# 0007 CRS and reprojection
-
 ---
 type: ADR
 id: "0007"
 title: "CRS and reprojection"
-status: active
+status: implemented
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0007 CRS and reprojection
 
 ## Decision
 

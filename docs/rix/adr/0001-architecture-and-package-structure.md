@@ -1,13 +1,18 @@
-# 0001 Architecture and package structure
-
 ---
 type: ADR
 id: "0001"
 title: "Architecture and package structure"
-status: active
+status: implemented
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0001 Architecture and package structure
 
 ## Context
 

@@ -1,3 +1,17 @@
+---
+type: ADR
+id: "0004"
+title: "Parameters: contract and run"
+status: implemented
+provisional: false
+date: 2026-10-23
+replaces: []
+superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
+---
+
 # 0004 Parameters: contract and run
 
 ---

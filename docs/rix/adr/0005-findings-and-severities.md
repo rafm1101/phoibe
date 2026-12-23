@@ -1,14 +1,18 @@
-# 0005 Findings and severities
-
 ---
 type: ADR
 id: "0005"
 title: "Findings and severities"
 status: active
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
-Status: Accepted
+
+# 0005 Findings and severities
 
 ## Context
 

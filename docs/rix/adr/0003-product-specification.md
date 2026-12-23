@@ -1,13 +1,18 @@
-# 0003 The product specification is the single source
-
 ---
 type: ADR
 id: "0003"
 title: "The product specification is the single source"
-status: active
+status: implemented
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0003 The product specification is the single source
 
 ## Context
 

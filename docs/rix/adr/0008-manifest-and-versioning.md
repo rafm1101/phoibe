@@ -1,13 +1,18 @@
-# 0008 Manifest, contract and versioning
-
 ---
 type: ADR
 id: "0008"
 title: "Manifest, contract and versioning"
-status: active
+status: implemented
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0008 Manifest, contract and versioning
 
 ## Decision
 

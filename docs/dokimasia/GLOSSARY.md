@@ -1,3 +1,12 @@
+---
+type: Glossary
+id: "G-000"
+title: "Glossary: Layered profiling and validation"
+status: active
+date: 2026-11-23
+revision: 1
+---
+
 # Glossary
 
 The design uses fourteen terms. The [ADRs](adr/) use them in exactly this sense.
