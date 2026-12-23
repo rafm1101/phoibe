@@ -3,8 +3,13 @@ type: ADR
 id: "0011"
 title: "Standardizing transforms between layers"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0011: Standardizing transforms between layers

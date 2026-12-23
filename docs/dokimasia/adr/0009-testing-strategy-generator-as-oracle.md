@@ -3,8 +3,13 @@ type: ADR
 id: "0009"
 title: "Testing strategy, the generator as oracle"
 status: partly-implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0009: Testing strategy, the generator as oracle

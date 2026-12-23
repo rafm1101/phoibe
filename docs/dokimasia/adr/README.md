@@ -24,11 +24,16 @@ Every ADR starts with this front matter:
 ```yaml
 ---
 type: ADR
-id: "NNNN"
-title: "Short title"
-status: proposed
-date: 2026-01-31
+id: "0000"
+title: "Short decision title"
+status: draft            # draft | active | superseded | retired | withdrawn
+provisional: false       # true while any gate below is open
+date: YYYY-MM-DD
+replaces: []             # IDs this ADR takes over, for example ["0003"]
 superseded_by: null
+depends_on: []           # IDs this decision relies on; another repository as "repo:ID", for example "iris:0004"
+evidence: []             # spikes and measurements, for example ["spikes/grid-zones.md"]
+blocked_by: []           # open gates, for example ["G1", "G2"]; empty when nothing is open
 ---
 ```
 

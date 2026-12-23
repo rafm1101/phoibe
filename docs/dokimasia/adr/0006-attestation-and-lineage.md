@@ -3,8 +3,13 @@ type: ADR
 id: "0006"
 title: "Attestation and lineage"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0006: Attestation and lineage
