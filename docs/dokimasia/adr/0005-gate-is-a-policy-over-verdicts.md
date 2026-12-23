@@ -3,8 +3,13 @@ type: ADR
 id: "0005"
 title: "Gate is a policy over verdicts"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0005: Gate is a policy over verdicts

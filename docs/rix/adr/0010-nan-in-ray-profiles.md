@@ -1,13 +1,18 @@
-# 0010 NaN in ray profiles
-
 ---
 type: ADR
 id: "0010"
 title: "NaN in ray profiles"
 status: draft
+provisional: false
 date: 2026-10-24
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0010 NaN in ray profiles
 
 ## Context
 

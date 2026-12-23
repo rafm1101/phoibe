@@ -3,8 +3,13 @@ type: ADR
 id: "0003"
 title: "Findings are located; the score is informational"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0003: Findings are located; the score is informational

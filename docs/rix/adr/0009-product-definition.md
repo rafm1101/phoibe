@@ -1,13 +1,18 @@
-# 0009 Structure of the product definition dictionary
-
 ---
 type: ADR
 id: "0009"
 title: "Structure of the product definition dictionary"
-status: active
+status: implemented
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0009 Structure of the product definition dictionary
 
 ## Context
 

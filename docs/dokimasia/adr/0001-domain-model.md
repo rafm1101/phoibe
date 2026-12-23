@@ -3,8 +3,13 @@ type: ADR
 id: "0001"
 title: "Domain model"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0001: Domain model

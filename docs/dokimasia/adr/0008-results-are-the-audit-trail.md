@@ -3,8 +3,13 @@ type: ADR
 id: "0008"
 title: "Results are the audit trail; notebook-first API"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0008: Results are the audit trail; notebook-first API

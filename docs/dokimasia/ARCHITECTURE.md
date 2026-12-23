@@ -1,3 +1,11 @@
+---
+type: Architecture
+title: "Architecture: Layered profiling and validation"
+status: active
+date: 2026-11-23
+revision: 1
+---
+
 # Architecture
 
 `phoibe.dokimasia` has one small core that knows nothing about files, YAML or wind, and replaceable parts around it. Wind is one of those parts, not the shape of the package. This page puts [ADR-0001](adr/0001-domain-model.md) to [ADR-0012](adr/0012-hostile-input-total-measurements.md) into one picture. Vocabulary is in the [glossary](glossary.md), the aims in [goals](goals.md).

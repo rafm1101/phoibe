@@ -1,13 +1,18 @@
-# 0002 Input data: the field is given, not fetched
-
 ---
 type: ADR
 id: "0002"
 title: "Input data: the field is given, not fetched"
 status: active
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0002 Input data: the field is given, not fetched
 
 ## Context
 

@@ -1,3 +1,13 @@
+---
+type: Goals
+id: "G-000"
+title: "Goals: Layered profiling and validation"
+status: active
+date: 2026-11-23
+revision: 1
+---
+
+
 # Goals, non-goals, quality attributes and working model
 
 `phoibe.dokimasia` assists data preparation. It tells a human what is wrong with a wind-turbine time series, and it decides whether the data may pass into the next quality layer. Terms are defined in the [glossary](glossary.md); the decisions behind this page are the [ADRs](adr/).

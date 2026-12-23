@@ -3,8 +3,13 @@ type: ADR
 id: "0007"
 title: "Package structure and enforced dependency direction"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0007: Package structure and enforced dependency direction

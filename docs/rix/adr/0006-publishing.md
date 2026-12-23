@@ -1,13 +1,18 @@
-# 0006 Publishing
-
 ---
 type: ADR
 id: "0006"
 title: "Publishing"
 status: active
+provisional: false
 date: 2026-10-23
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
+
+# 0006 Publishing
 
 ## Context
 

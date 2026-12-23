@@ -3,8 +3,13 @@ type: ADR
 id: "0010"
 title: "Serialization and ODCS/ODPS alignment"
 status: implemented
+provisional: false
 date: 2026-11-22
+replaces: []
 superseded_by: null
+depends_on: []
+evidence: []
+blocked_by: []
 ---
 
 # ADR-0010: Serialization and ODCS/ODPS alignment
