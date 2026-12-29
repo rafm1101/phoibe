@@ -1,3 +1,5 @@
+"""Reproject raster data."""
+
 import logging
 
 import affine
@@ -42,10 +44,7 @@ def _compute_pixel_centers(transform: affine.Affine, width: int, height: int) ->
 
 
 def _isnan(val) -> bool:
-    try:
-        return np.isnan(val)
-    except Exception:
-        return False
+    return isinstance(val, (float, np.floating)) and bool(np.isnan(val))
 
 
 def reproject_rasterdata(
@@ -93,9 +92,9 @@ def reproject_rasterdata(
     source_bounds = da.rio.bounds()
     source_width, source_height = int(da.sizes["x"]), int(da.sizes["y"])
     source_transform = rasterio.transform.from_bounds(*source_bounds, source_width, source_height)
-    LOGGER.debug(f"{source_bounds=}")
-    LOGGER.debug(f"{source_width=}, {source_height=}")
-    LOGGER.debug(f"{source_transform=}")
+    LOGGER.debug("source_bounds=%s", source_bounds)
+    LOGGER.debug("source_width=%s, source_height=%s", source_width, source_height)
+    LOGGER.debug("source_transform=%s", source_transform)
 
     if hasattr(da, "rio"):
         try:
@@ -118,8 +117,8 @@ def reproject_rasterdata(
         top=source_bounds[3],
         resolution=resolution,
     )
-    LOGGER.debug(f"{destination_width=}, {destination_height=}")
-    LOGGER.debug(f"{destination_transform=}")
+    LOGGER.debug("destination_width=%s, destination_height=%s", destination_width, destination_height)
+    LOGGER.debug("destination_transform=%s", destination_transform)
     destination = np.full(
         shape=(int(destination_height), int(destination_width)), fill_value=fill_value, dtype="float64"
     )
@@ -139,8 +138,8 @@ def reproject_rasterdata(
     xs, ys = _compute_pixel_centers(
         transform=destination_transform, width=int(destination_width), height=int(destination_height)
     )
-    LOGGER.debug(f"{xs=}")
-    LOGGER.debug(f"{ys=}")
+    LOGGER.debug("xs=%s", xs)
+    LOGGER.debug("ys=%s", ys)
     if ys[0] < ys[-1]:
         ys = ys[::-1]
         destination = destination[::-1, :]
