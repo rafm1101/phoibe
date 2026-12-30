@@ -20,7 +20,7 @@ Phoibe was one of the Titans and as such sister of Themis. Her name means _pure_
 | `ergaleiothiki` |   | Tool that were previously separate. Moved here for self-containtness. |
 | `geography` |  |  |
 |  | `complexity` | Assess terrain complexity and wind transferability. |
-|  | `crs` | Reproject raster data. |
+|  | `crs` | Reproject raster data and vector data. |
 |  | `plot` | Visualise. |
 | `[legacy]layered` |   | Profile and validate data in layers. Prototype. |
 | `synthetic_data` |  | Generate 2D-fields and wtg scada data timeseries (including data mess) for demonstration. |
